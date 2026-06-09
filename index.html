@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Digital Habits Quiz</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Exo+2:wght@300;400;700&display=swap');
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --c-primary: #00d4ff;
+      --c-primary-dim: #0096b8;
+      --c-primary-faint: #005570;
+      --c-primary-glow: rgba(0,212,255,.3);
+      --c-success: #00ff88;
+      --c-error: #ff4060;
+      --c-surface: #041020;
+      --c-text: #c8e8f4;
+      --c-text-muted: #5aa8c0;
+      --c-border: #005570;
+      --dur-fast: 150ms;
+      --dur-normal: 250ms;
+    }
+
+    body {
+      font-family: 'Exo 2', sans-serif;
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center;
+      padding: 0 10px 40px;
+      transition: background 1.2s;
+      background: #050a14;
+    }
+    body.bg0 { background: linear-gradient(170deg,#0d0428,#050010); }
+    body.bg1 { background: linear-gradient(170deg,#001428,#000814); }
+    body.bg2 { background: linear-gradient(170deg,#002828,#001414); }
+    body.bg3 { background: linear-gradient(170deg,#001a10,#000a08); }
+    body.bg4 { background: linear-gradient(170deg,#1a0e00,#0a0500); }
+    body.bg5 { background: linear-gradient(170deg,#001428,#000518); }
+
+    /* ── HEADER ── */
+    #header {
+      width: 100%; max-width: 680px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 4px 10px;
+      position: relative;
+    }
+    #header-center { flex: 1; text-align: center; }
+    h1 {
+      font-family: 'Orbitron', monospace;
+      font-size: clamp(1.1rem, 4vw, 1.8rem);
+      color: #00d4ff;
+      text-shadow: 0 0 18px rgba(0,212,255,.7), 0 0 36px rgba(0,212,255,.3);
+      letter-spacing: 3px;
+    }
+    .subtitle { color: #5aa8c0; font-size: .78rem; letter-spacing: 1px; margin-top: 3px; }
+
+    /* ── LANGUAGE TOGGLE ── */
+    #lang-toggle {
+      display: flex; gap: 3px;
+      background: rgba(0,0,0,.4);
+      border: 1px solid #006080;
+      border-radius: 20px;
+      padding: 3px;
+      flex-shrink: 0;
+    }
+    .lang-btn {
+      background: transparent; border: none; border-radius: 14px;
+      color: #5aa8c0; font-family: 'Orbitron', monospace; font-size: .68rem;
+      font-weight: 700; letter-spacing: 1px;
+      padding: 5px 13px; cursor: pointer;
+      transition: background .2s, color .2s;
+    }
+    .lang-btn.active { background: rgba(0,150,184,.35); color: #00d4ff; }
+    .lang-btn:hover:not(.active) { color: #a0d4e8; }
+
+    /* ── BOARD ── */
+    #board-wrap {
+      width: min(680px, 98vw);
+      border-radius: 12px;
+      border: 2px solid #005570;
+      box-shadow: 0 0 0 1px rgba(0,212,255,.15), 0 0 28px rgba(0,212,255,.12), 0 14px 44px rgba(0,0,0,.9);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    #board-svg { display: block; width: 100%; height: auto; }
+
+    /* ── PANEL ── */
+    #panel { width: min(680px, 98vw); }
+
+    /* ── INFO ROW ── */
+    #info-row {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px; gap: 7px; flex-wrap: wrap;
+    }
+    .chip {
+      background: linear-gradient(135deg,#041018,#020810);
+      border: 1px solid #005570; border-radius: 28px;
+      padding: 6px 14px; font-family: 'Orbitron', monospace; font-size: .64rem;
+      color: #5aa8c0; display: flex; align-items: center; gap: 6px;
+      flex: 1; justify-content: center; min-width: 90px;
+      cursor: default;
+    }
+    .chip b { color: #00d4ff; font-size: .88rem; }
+    .chip::before {
+      font-size: .62rem; flex-shrink: 0;
+    }
+    .chip--score::before { content: '◆'; color: #ffd700; text-shadow: 0 0 7px rgba(255,215,0,.7); }
+    .chip--level::before { content: '◈'; color: #00d4ff; text-shadow: 0 0 7px rgba(0,212,255,.7); }
+    .chip--pen::before   { content: '✕'; color: #ff6080; text-shadow: 0 0 7px rgba(255,64,96,.6); }
+
+    /* ── CARD ── */
+    #card {
+      background:
+        radial-gradient(ellipse at 20% 20%, rgba(0,80,120,.08) 0%, transparent 60%),
+        linear-gradient(160deg,#071828,#041020 50%,#020c18);
+      border-radius: 12px; border: 1.5px solid #005570;
+      box-shadow: inset 0 0 24px rgba(0,60,100,.08), 0 6px 20px rgba(0,0,0,.7),
+                  0 0 0 1px rgba(0,212,255,.05);
+      padding: 20px 18px 16px; position: relative; color: #c8e8f4;
+    }
+    #card::before {
+      content: '';
+      position: absolute; inset: 0; border-radius: 11px;
+      background-image:
+        linear-gradient(rgba(0,212,255,.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,255,.03) 1px, transparent 1px);
+      background-size: 28px 28px;
+      pointer-events: none;
+    }
+    #card::after  { content: '◈'; position: absolute; bottom: 8px; right: 12px; color: #004060; font-size: .9rem; }
+
+    #zone-label {
+      font-family: 'Orbitron', monospace; font-size: .6rem; font-weight: 700;
+      letter-spacing: 2px; text-transform: uppercase; color: #0096b8;
+      margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+    }
+    #zone-label::before, #zone-label::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(to right, transparent, #004060, transparent);
+    }
+
+    #question-text {
+      font-family: 'Exo 2', sans-serif; font-size: clamp(1rem,2.5vw,1.08rem);
+      color: #d8f0ff; line-height: 1.75; margin-bottom: 16px; min-height: 50px;
+    }
+
+    /* ── TIMER ── */
+    #timer-wrap { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+    #timer-bar-bg {
+      flex: 1; height: 5px; background: rgba(0,0,0,.3);
+      border-radius: 3px; overflow: hidden; border: 1px solid #003040;
+    }
+    #timer-bar {
+      height: 100%; width: 100%; border-radius: 3px;
+      background: linear-gradient(to right, #00ff88, #00d4ff, #ff4060);
+      background-size: 200% 100%; background-position: right center;
+      transition: width .1s linear, background-position .1s linear;
+    }
+    #timer-label {
+      font-family: 'Orbitron', monospace; font-size: .76rem;
+      color: #0096b8; min-width: 24px; text-align: right; font-weight: 700;
+    }
+    #timer-bonus { font-size: .7rem; color: #0096b8; font-style: italic; min-height: 18px; }
+
+    /* ── OPTIONS ── */
+    #options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .opt {
+      background: linear-gradient(145deg,#041828,#020e18);
+      border: 1px solid #005570; border-radius: 8px;
+      color: #90c8e0; font-family: 'Exo 2', sans-serif; font-size: .86rem;
+      padding: 10px 12px 10px 42px; cursor: pointer; text-align: left;
+      touch-action: manipulation;
+      transition: border-color var(--dur-normal), background var(--dur-normal), transform var(--dur-fast), box-shadow var(--dur-normal);
+      position: relative; min-height: 48px;
+    }
+    .opt::before {
+      content: attr(data-letter);
+      position: absolute; top: 50%; left: 10px;
+      transform: translateY(-50%);
+      font-size: .62rem; color: #00b8d8; font-weight: 700;
+      font-family: 'Orbitron', monospace;
+      background: rgba(0,70,110,.65);
+      border: 1px solid rgba(0,140,190,.4);
+      border-radius: 5px;
+      padding: 3px 5px;
+      min-width: 20px;
+      text-align: center;
+      line-height: 1;
+    }
+    .opt:hover:not(:disabled) {
+      border-color: #00d4ff; background: linear-gradient(145deg,#082038,#041828);
+      transform: translateY(-2px); box-shadow: 0 0 10px rgba(0,212,255,.18);
+    }
+    .opt:hover:not(:disabled)::before {
+      background: rgba(0,100,150,.75);
+      border-color: rgba(0,180,230,.5);
+      color: #00d4ff;
+    }
+    .opt:active:not(:disabled) {
+      transform: scale(0.97);
+      transition: transform 0.07s ease;
+    }
+    .opt.correct {
+      border-color: #00ff88; background: linear-gradient(145deg,#003820,#001a10);
+      color: #00ff88; box-shadow: 0 0 14px rgba(0,255,136,.22);
+    }
+    .opt.correct::before { background: rgba(0,80,40,.8); border-color: rgba(0,200,100,.5); color: #00ff88; }
+    .opt.wrong {
+      border-color: #ff4060; background: linear-gradient(145deg,#280010,#140008);
+      color: #ff6080; box-shadow: 0 0 14px rgba(255,64,96,.22);
+    }
+    .opt.wrong::before { background: rgba(80,0,20,.8); border-color: rgba(200,50,80,.5); color: #ff6080; }
+    .opt:disabled { cursor: default; }
+    .opt:disabled:not(.correct):not(.wrong) { opacity: 0.38; }
+
+    /* ── OPTION STAGGER ENTRANCE ── */
+    @keyframes opt-enter {
+      from { opacity: 0; transform: translateX(-8px); }
+      to   { opacity: 1; transform: none; }
+    }
+    .opt.opt-enter { animation: opt-enter .2s ease-out both; }
+
+    /* ── STREAK ── */
+    #streak-display {
+      text-align: center; margin: 5px 0 9px;
+      font-family: 'Orbitron', monospace; font-size: .72rem; font-weight: 700;
+      letter-spacing: 1px; min-height: 20px;
+    }
+    #streak-display.hot  { color: #00ff88; text-shadow: 0 0 10px rgba(0,255,136,.5); }
+    #streak-display.warm { color: #00d4ff; }
+
+    /* ── FEEDBACK ── */
+    #feedback {
+      margin-top: 11px; font-size: .9rem; color: #5aa8c0; min-height: 34px;
+      line-height: 1.6; font-style: italic;
+      border-top: 1px dashed #003c50; padding-top: 9px;
+    }
+    @keyframes fb-slide {
+      from { opacity: 0; transform: translateY(5px); }
+      to   { opacity: 1; transform: none; }
+    }
+    #feedback.ok  { color: #00cc70; animation: fb-slide .22s ease-out; }
+    #feedback.err { color: #cc3050; animation: fb-slide .22s ease-out; }
+
+    /* ── NEXT BUTTON ── */
+    #next-btn {
+      margin-top: 11px; width: 100%; padding: 11px;
+      background: linear-gradient(135deg,#004060,#002030);
+      border: 1px solid #00d4ff; border-radius: 9px;
+      color: #00d4ff; font-family: 'Orbitron', monospace; font-size: .8rem; font-weight: 700;
+      cursor: pointer; display: none; letter-spacing: 2px;
+      transition: background .2s, transform .15s, box-shadow .2s;
+    }
+    #next-btn:hover {
+      background: linear-gradient(135deg,#006090,#004060);
+      transform: translateY(-2px); box-shadow: 0 0 18px rgba(0,212,255,.3);
+    }
+
+    /* ── SCREENS ── */
+    #start-screen, #end-screen { text-align: center; }
+    .screen-title {
+      font-family: 'Orbitron', monospace; font-size: clamp(.95rem,3.2vw,1.35rem);
+      color: #00d4ff; margin-bottom: 12px;
+      text-shadow: 0 0 12px rgba(0,212,255,.4);
+    }
+    .screen-desc { color: #5aa8c0; line-height: 1.85; margin-bottom: 20px; font-size: .86rem; }
+    .screen-desc b { color: #a0d4e8; }
+    .big-btn {
+      background: linear-gradient(135deg,#005070,#003050);
+      border: 1px solid #00d4ff; border-radius: 11px;
+      color: #00d4ff; font-family: 'Orbitron', monospace; font-size: .88rem;
+      font-weight: 700; padding: 13px 32px; cursor: pointer; letter-spacing: 2px;
+      transition: background .2s, transform .15s, box-shadow .2s;
+      box-shadow: 0 4px 18px rgba(0,212,255,.18);
+    }
+    .big-btn:hover {
+      background: linear-gradient(135deg,#007090,#005070);
+      transform: translateY(-2px); box-shadow: 0 6px 26px rgba(0,212,255,.35);
+    }
+
+    /* ── END SCREEN ── */
+    #end-score-big {
+      font-family: 'Orbitron', monospace; font-size: 2.6rem;
+      color: #00d4ff; text-shadow: 0 0 22px rgba(0,212,255,.6);
+      margin: 8px 0 6px;
+    }
+    #end-rank { font-size: 2rem; margin-bottom: 6px; }
+    #end-msg { color: #5aa8c0; margin-bottom: 18px; line-height: 1.6; font-size: .88rem; }
+    #end-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 12px 0; }
+    .stat-box {
+      background: linear-gradient(135deg,#041018,#020810);
+      border: 1px solid #005570; border-radius: 9px;
+      padding: 10px 8px; text-align: center;
+    }
+    .stat-box .stat-val { font-family: 'Orbitron', monospace; font-size: 1.15rem; color: #00d4ff; font-weight: 700; }
+    .stat-box .stat-lbl { font-size: .7rem; color: #5aa8c0; margin-top: 2px; }
+    #new-record {
+      font-family: 'Orbitron', monospace; font-size: .82rem; color: #00ff88;
+      text-shadow: 0 0 10px rgba(0,255,136,.5); margin-bottom: 8px; display: none;
+    }
+
+    /* ── PAWN ── */
+    #pawn-group { transition: transform 0.55s cubic-bezier(0.34,1.56,0.64,1); }
+
+    /* ── UTILS ── */
+    .hidden { display: none !important; }
+    @keyframes card-flip {
+      0%   { opacity:1; transform:perspective(700px) rotateY(0deg); }
+      40%  { opacity:0; transform:perspective(700px) rotateY(90deg); }
+      60%  { opacity:0; transform:perspective(700px) rotateY(-90deg); }
+      100% { opacity:1; transform:perspective(700px) rotateY(0deg); }
+    }
+    .card-flip { animation: card-flip .5s ease; }
+
+    /* ── KEYBOARD HINT ── */
+    #kbd-hint {
+      text-align: center; font-size: .65rem; color: #004a62;
+      margin-top: 7px; letter-spacing: .5px; font-family: 'Orbitron', monospace;
+    }
+    #kbd-hint kbd {
+      background: rgba(0,60,90,.5); border: 1px solid rgba(0,100,140,.5);
+      border-radius: 4px; padding: 2px 6px; font-family: inherit;
+      font-size: .62rem; color: #0088b8;
+      box-shadow: 0 1px 0 rgba(0,0,0,.4);
+    }
+
+    /* ── PARTICLES (correct answer burst) ── */
+    .particle {
+      position: fixed; border-radius: 50%;
+      pointer-events: none; z-index: 9999;
+      animation: particle-fly var(--dur,0.65s) ease-out forwards;
+    }
+    @keyframes particle-fly {
+      0%   { transform: translate(0,0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--dx),var(--dy)) scale(0); opacity: 0; }
+    }
+    /* ── CONFETTI (end screen) ── */
+    .confetti-piece {
+      position: fixed; pointer-events: none; z-index: 9999;
+      animation: confetti-fall var(--fdur,1.4s) ease-in forwards;
+    }
+    @keyframes confetti-fall {
+      0%   { transform: translateY(-10px) rotate(0deg) translateX(0); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(540deg) translateX(var(--dx,0px)); opacity: 0; }
+    }
+
+    /* ── TIMER CRITICAL (pulse red when ≤5s) ── */
+    @keyframes pulse-critical {
+      0%,100% { border-color: #005570;
+                box-shadow: inset 0 0 24px rgba(0,60,100,.08), 0 6px 20px rgba(0,0,0,.7), 0 0 0 1px rgba(0,212,255,.05); }
+      50%      { border-color: #ff3050;
+                box-shadow: inset 0 0 24px rgba(120,0,30,.15), 0 6px 20px rgba(0,0,0,.7), 0 0 20px rgba(255,48,80,.4); }
+    }
+    #card.timer-critical { animation: pulse-critical 0.45s ease-in-out infinite; }
+
+    /* ── MUTE BUTTON ── */
+    #btn-sound {
+      background: transparent; border: none; border-radius: 14px;
+      font-size: .9rem; padding: 6px 10px; cursor: pointer;
+      touch-action: manipulation;
+      transition: opacity .2s; opacity: .65; line-height: 1;
+      min-width: 36px; min-height: 36px;
+    }
+    #btn-sound:hover { opacity: 1; }
+    #btn-sound.muted { opacity: .35; }
+
+    /* ── GLOBAL INTERACTION ── */
+    button { touch-action: manipulation; }
+    .big-btn { cursor: pointer; }
+    #next-btn { cursor: pointer; }
+    .lang-btn { cursor: pointer; }
+
+    /* ── TIMER ── */
+    #timer-label { font-variant-numeric: tabular-nums; }
+
+    /* ── FOCUS STATES (keyboard nav) ── */
+    button:focus-visible,
+    .opt:focus-visible {
+      outline: 2px solid #00d4ff;
+      outline-offset: 3px;
+    }
+
+    /* ── PERSONAL BEST (start screen) ── */
+    #best-score-start {
+      margin-bottom: 16px;
+    }
+    .best-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: linear-gradient(135deg, rgba(0,70,110,.5), rgba(0,40,70,.5));
+      border: 1px solid rgba(0,140,180,.35);
+      border-radius: 24px;
+      padding: 7px 18px;
+      font-family: 'Orbitron', monospace; font-size: .72rem;
+      color: #5aa8c0; letter-spacing: .5px;
+    }
+    .best-badge b { color: #00d4ff; font-size: .85rem; }
+
+    /* ── CHIP POLISH ── */
+    .chip { cursor: default; letter-spacing: .3px; }
+
+    /* ── END SCREEN RANK ── */
+    #end-rank {
+      font-size: 2.8rem; margin-bottom: 4px;
+      filter: drop-shadow(0 0 12px rgba(255,215,0,.4));
+    }
+
+    /* ── STAT BOX HOVER ── */
+    .stat-box {
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    @media(max-width:480px){ #options { grid-template-columns: 1fr; } }
+
+    /* ── REDUCED MOTION ── */
+    @media (prefers-reduced-motion: reduce) {
+      .particle, .confetti-piece { display: none !important; }
+      .card-flip { animation: none !important; }
+      #card.timer-critical { animation: none !important; border-color: #ff3050 !important; box-shadow: 0 0 16px rgba(255,48,80,.35) !important; }
+      #pawn-group { transition: none !important; }
+      body { transition: none !important; }
+      .opt, .big-btn, #next-btn { transition: border-color .15s, background .15s !important; }
+    }
+  </style>
+</head>
+<body class="bg0">
+
+<!-- ── HEADER ── -->
+<div id="header">
+  <div style="width:80px"></div>
+  <div id="header-center">
+    <h1 id="ui-title">⚡ DIGITAL HABITS QUIZ</h1>
+    <p class="subtitle" id="ui-subtitle">Test your knowledge on healthy digital habits!</p>
+  </div>
+  <div id="lang-toggle">
+    <button class="lang-btn active" id="btn-en" onclick="setLang('en')">EN</button>
+    <button class="lang-btn"        id="btn-tr" onclick="setLang('tr')">TR</button>
+    <button id="btn-sound" onclick="toggleSound()" title="Toggle sound" aria-label="Toggle sound">🔊</button>
+  </div>
+</div>
+
+<!-- ── BOARD ── -->
+<div id="board-wrap">
+<svg id="board-svg" viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="g0" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#160840"/><stop offset="100%" stop-color="#080420"/></linearGradient>
+    <linearGradient id="g1" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#001830"/><stop offset="100%" stop-color="#000c18"/></linearGradient>
+    <linearGradient id="g2" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#002828"/><stop offset="100%" stop-color="#001414"/></linearGradient>
+    <linearGradient id="g3" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#001e14"/><stop offset="100%" stop-color="#000e08"/></linearGradient>
+    <linearGradient id="g4" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e1000"/><stop offset="100%" stop-color="#0e0800"/></linearGradient>
+    <linearGradient id="g5" x1="1" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#001830"/><stop offset="100%" stop-color="#000818"/></linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <filter id="cglow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    <clipPath id="cr1l"><rect x="0"   y="0"   width="320" height="135"/></clipPath>
+    <clipPath id="cr1r"><rect x="320" y="0"   width="320" height="135"/></clipPath>
+    <clipPath id="cr2r"><rect x="320" y="135" width="320" height="130"/></clipPath>
+    <clipPath id="cr2l"><rect x="0"   y="135" width="320" height="130"/></clipPath>
+    <clipPath id="cr3l"><rect x="0"   y="265" width="320" height="135"/></clipPath>
+    <clipPath id="cr3r"><rect x="320" y="265" width="320" height="135"/></clipPath>
+  </defs>
+
+  <!-- Zone backgrounds -->
+  <rect x="0"   y="0"   width="320" height="135" fill="url(#g0)"/>
+  <rect x="320" y="0"   width="320" height="135" fill="url(#g1)"/>
+  <rect x="320" y="135" width="320" height="130" fill="url(#g2)"/>
+  <rect x="0"   y="135" width="320" height="130" fill="url(#g3)"/>
+  <rect x="0"   y="265" width="320" height="135" fill="url(#g4)"/>
+  <rect x="320" y="265" width="320" height="135" fill="url(#g5)"/>
+
+  <!-- Dividers -->
+  <line x1="320" y1="0"   x2="320" y2="135" stroke="rgba(0,200,255,.07)" stroke-width="1"/>
+  <line x1="0"   y1="135" x2="640" y2="135" stroke="rgba(0,200,255,.10)" stroke-width="1"/>
+  <line x1="320" y1="135" x2="320" y2="265" stroke="rgba(0,200,255,.07)" stroke-width="1"/>
+  <line x1="0"   y1="265" x2="640" y2="265" stroke="rgba(0,200,255,.10)" stroke-width="1"/>
+  <line x1="320" y1="265" x2="320" y2="400" stroke="rgba(0,200,255,.07)" stroke-width="1"/>
+
+  <!-- Road shadow -->
+  <path d="M80,70 L560,70 C615,70 615,200 560,200 L80,200 C25,200 25,330 80,330 L560,330"
+        fill="none" stroke="rgba(0,0,0,.85)" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Road surface -->
+  <path d="M80,70 L560,70 C615,70 615,200 560,200 L80,200 C25,200 25,330 80,330 L560,330"
+        fill="none" stroke="#021828" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Road glow -->
+  <path d="M80,70 L560,70 C615,70 615,200 560,200 L80,200 C25,200 25,330 80,330 L560,330"
+        fill="none" stroke="rgba(0,70,110,.5)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Road dash -->
+  <path d="M80,70 L560,70 C615,70 615,200 560,200 L80,200 C25,200 25,330 80,330 L560,330"
+        fill="none" stroke="rgba(0,212,255,.32)" stroke-width="1.5" stroke-linecap="round" stroke-dasharray="10 13"/>
+
+  <!-- Direction arrows -->
+  <text x="160" y="65" text-anchor="middle" font-size="10" fill="rgba(0,212,255,.55)">▶</text>
+  <text x="320" y="65" text-anchor="middle" font-size="10" fill="rgba(0,212,255,.55)">▶</text>
+  <text x="480" y="65" text-anchor="middle" font-size="10" fill="rgba(0,212,255,.55)">▶</text>
+  <text x="480" y="195" text-anchor="middle" font-size="10" fill="rgba(0,212,255,.55)">◀</text>
+  <text x="320" y="195" text-anchor="middle" font-size="10" fill="rgba(0,212,255,.55)">◀</text>
+  <text x="160" y="195" text-anchor="middle" font-size="10" fill="rgba(0,212,255,.55)">◀</text>
+  <text x="140" y="325" text-anchor="middle" font-size="10" fill="rgba(0,212,255,.55)">▶</text>
+  <text x="260" y="325" text-anchor="middle" font-size="10" fill="rgba(0,212,255,.55)">▶</text>
+  <text x="380" y="325" text-anchor="middle" font-size="10" fill="rgba(0,212,255,.55)">▶</text>
+  <text x="500" y="325" text-anchor="middle" font-size="10" fill="rgba(0,212,255,.55)">▶</text>
+  <text x="612" y="135" text-anchor="middle" dominant-baseline="middle" font-size="10" fill="rgba(0,212,255,.55)" transform="rotate(90 612 135)">▶</text>
+  <text x="28"  y="265" text-anchor="middle" dominant-baseline="middle" font-size="10" fill="rgba(0,212,255,.55)" transform="rotate(90 28 265)">▶</text>
+
+  <!-- Stops -->
+  <g id="stop-0"><circle cx="80"  cy="70"  r="27" fill="#0d0428" stroke="#a060ff" stroke-width="2.2"/><text x="80"  y="65"  text-anchor="middle" dominant-baseline="middle" font-size="19">📱</text><text x="80"  y="83"  text-anchor="middle" dominant-baseline="middle" font-size="8.5" fill="#c090ff" font-family="Orbitron,monospace" font-weight="700">1</text></g>
+  <g id="stop-1"><circle cx="240" cy="70"  r="27" fill="#0d0428" stroke="#a060ff" stroke-width="2.2"/><text x="240" y="65"  text-anchor="middle" dominant-baseline="middle" font-size="19">📱</text><text x="240" y="83"  text-anchor="middle" dominant-baseline="middle" font-size="8.5" fill="#c090ff" font-family="Orbitron,monospace" font-weight="700">2</text></g>
+  <g id="stop-2"><circle cx="400" cy="70"  r="27" fill="#001428" stroke="#0090d0" stroke-width="2.2"/><text x="400" y="65"  text-anchor="middle" dominant-baseline="middle" font-size="19">🧠</text><text x="400" y="83"  text-anchor="middle" dominant-baseline="middle" font-size="8.5" fill="#40c0f0" font-family="Orbitron,monospace" font-weight="700">3</text></g>
+  <g id="stop-3"><circle cx="560" cy="70"  r="27" fill="#001428" stroke="#0090d0" stroke-width="2.2"/><text x="560" y="65"  text-anchor="middle" dominant-baseline="middle" font-size="19">🧠</text><text x="560" y="83"  text-anchor="middle" dominant-baseline="middle" font-size="8.5" fill="#40c0f0" font-family="Orbitron,monospace" font-weight="700">4</text></g>
+  <g id="stop-4"><circle cx="560" cy="200" r="27" fill="#002020" stroke="#00b8a0" stroke-width="2.2"/><text x="560" y="195" text-anchor="middle" dominant-baseline="middle" font-size="19">📚</text><text x="560" y="213" text-anchor="middle" dominant-baseline="middle" font-size="8.5" fill="#00e0c0" font-family="Orbitron,monospace" font-weight="700">5</text></g>
+  <g id="stop-5"><circle cx="400" cy="200" r="27" fill="#002020" stroke="#00b8a0" stroke-width="2.2"/><text x="400" y="195" text-anchor="middle" dominant-baseline="middle" font-size="19">📚</text><text x="400" y="213" text-anchor="middle" dominant-baseline="middle" font-size="8.5" fill="#00e0c0" font-family="Orbitron,monospace" font-weight="700">6</text></g>
+  <g id="stop-6"><circle cx="240" cy="200" r="27" fill="#001a10" stroke="#00b060" stroke-width="2.2"/><text x="240" y="195" text-anchor="middle" dominant-baseline="middle" font-size="19">🔍</text><text x="240" y="213" text-anchor="middle" dominant-baseline="middle" font-size="8.5" fill="#00e080" font-family="Orbitron,monospace" font-weight="700">7</text></g>
+  <g id="stop-7"><circle cx="80"  cy="200" r="27" fill="#001a10" stroke="#00b060" stroke-width="2.2"/><text x="80"  y="195" text-anchor="middle" dominant-baseline="middle" font-size="19">🔍</text><text x="80"  y="213" text-anchor="middle" dominant-baseline="middle" font-size="8.5" fill="#00e080" font-family="Orbitron,monospace" font-weight="700">8</text></g>
+  <g id="stop-8"><circle cx="80"  cy="330" r="27" fill="#1a0e00" stroke="#c08000" stroke-width="2.2"/><text x="80"  y="325" text-anchor="middle" dominant-baseline="middle" font-size="19">⚖️</text><text x="80"  y="343" text-anchor="middle" dominant-baseline="middle" font-size="8.5" fill="#f0b020" font-family="Orbitron,monospace" font-weight="700">9</text></g>
+  <g id="stop-9"><circle cx="200" cy="330" r="27" fill="#1a0e00" stroke="#c08000" stroke-width="2.2"/><text x="200" y="325" text-anchor="middle" dominant-baseline="middle" font-size="19">⚖️</text><text x="200" y="343" text-anchor="middle" dominant-baseline="middle" font-size="8.5" fill="#f0b020" font-family="Orbitron,monospace" font-weight="700">10</text></g>
+  <g id="stop-10"><circle cx="320" cy="330" r="27" fill="#001428" stroke="#0070c0" stroke-width="2.2"/><text x="320" y="325" text-anchor="middle" dominant-baseline="middle" font-size="19">🌱</text><text x="320" y="343" text-anchor="middle" dominant-baseline="middle" font-size="8.5" fill="#40a0f0" font-family="Orbitron,monospace" font-weight="700">11</text></g>
+  <g id="stop-11"><circle cx="440" cy="330" r="27" fill="#001428" stroke="#0070c0" stroke-width="2.2"/><text x="440" y="325" text-anchor="middle" dominant-baseline="middle" font-size="19">🌱</text><text x="440" y="343" text-anchor="middle" dominant-baseline="middle" font-size="8.5" fill="#40a0f0" font-family="Orbitron,monospace" font-weight="700">12</text></g>
+  <g id="stop-finish"><circle cx="560" cy="330" r="29" fill="#001428" stroke="#00d4ff" stroke-width="2.5" filter="url(#cglow)"/><text x="560" y="332" text-anchor="middle" dominant-baseline="middle" font-size="24">🏆</text></g>
+
+  <!-- Zone labels — rendered AFTER road & stops so they are never obscured -->
+  <g clip-path="url(#cr1l)">
+    <text id="svglbl-0" x="8" y="17" font-size="8.5" fill="rgba(160,100,255,.85)" font-family="Orbitron,monospace" font-weight="700" letter-spacing=".8">DOPAMINE HOOK</text>
+  </g>
+  <g clip-path="url(#cr1r)">
+    <text id="svglbl-1" x="632" y="17" font-size="8.5" fill="rgba(0,180,255,.85)" font-family="Orbitron,monospace" font-weight="700" text-anchor="end" letter-spacing=".8">BRAIN IMPACT</text>
+  </g>
+  <g clip-path="url(#cr2r)">
+    <text id="svglbl-2" x="632" y="256" font-size="8.5" fill="rgba(0,220,200,.85)" font-family="Orbitron,monospace" font-weight="700" text-anchor="end" letter-spacing=".8">ACADEMICS</text>
+  </g>
+  <g clip-path="url(#cr2l)">
+    <text id="svglbl-3" x="8" y="150" font-size="8.5" fill="rgba(0,220,120,.85)" font-family="Orbitron,monospace" font-weight="700" letter-spacing=".8">SELF-AWARENESS</text>
+  </g>
+  <!-- Zone 4: start after the left curve (x≈90) to avoid road overlap -->
+  <g clip-path="url(#cr3l)">
+    <text id="svglbl-4" x="108" y="283" font-size="8.5" fill="rgba(255,180,0,.85)" font-family="Orbitron,monospace" font-weight="700" letter-spacing=".8">DIGITAL BALANCE</text>
+  </g>
+  <g clip-path="url(#cr3r)">
+    <text id="svglbl-5" x="632" y="283" font-size="8.5" fill="rgba(0,200,255,.85)" font-family="Orbitron,monospace" font-weight="700" text-anchor="end" letter-spacing=".8">HEALTHY HABITS</text>
+  </g>
+
+  <g id="visited-layer"></g>
+
+  <circle id="cur-ring" cx="80" cy="70" r="34"
+          fill="none" stroke="#00d4ff" stroke-width="2" stroke-dasharray="6 5" opacity="0">
+    <animateTransform attributeName="transform" type="rotate"
+      from="0 80 70" to="360 80 70" dur="3s" repeatCount="indefinite"/>
+  </circle>
+
+  <g id="pawn-group" transform="translate(80,70)">
+    <text id="pawn" x="0" y="-28" text-anchor="middle" font-size="18" filter="url(#glow)">🤖</text>
+  </g>
+</svg>
+</div>
+
+<!-- ── PANEL ── -->
+<div id="panel">
+
+  <!-- START SCREEN -->
+  <div id="start-screen">
+    <div class="screen-title" id="ui-start-title">Welcome to Digital Habits Quiz!</div>
+    <p class="screen-desc" id="ui-start-desc">
+      The board has <b>12 squares</b> on a digital path through 6 themed zones.<br>
+      Answer correctly → advance one square.<br>
+      Wrong answer → go back one square!<br>
+      Reach <b>🏆</b> to win!<br><br>
+      Based on: <b>Digital Habits &amp; Learning</b> + <b>Unplugged: Reclaiming Focus</b>
+    </p>
+    <div id="best-score-start"></div>
+    <button class="big-btn" id="ui-start-btn" onclick="startGame()">▶ START QUIZ</button>
+  </div>
+
+  <!-- QUIZ SCREEN -->
+  <div id="quiz-screen" class="hidden">
+    <div id="info-row">
+      <div class="chip chip--score"><span id="ui-chip-score">Score</span>: <b id="score-val">0</b></div>
+      <div class="chip chip--level"><span id="ui-chip-level">Level</span> <b id="q-num">1</b>/12</div>
+      <div class="chip chip--pen"><span id="ui-chip-pen">Penalties</span>: <b id="pen-val">0</b></div>
+    </div>
+    <div id="card">
+      <div id="zone-label">—</div>
+      <div id="question-text">...</div>
+      <div id="timer-wrap">
+        <div id="timer-bar-bg">
+          <div id="timer-bar" role="progressbar" aria-valuemin="0" aria-valuemax="20" aria-valuenow="20" aria-label="Time remaining"></div>
+        </div>
+        <div id="timer-label" aria-live="off">20</div>
+      </div>
+      <div id="timer-bonus"></div>
+      <div id="streak-display"></div>
+      <div id="options"></div>
+      <div id="feedback" aria-live="polite" aria-atomic="true"></div>
+      <div id="kbd-hint"></div>
+      <button id="next-btn" onclick="nextTurn()">Advance ➜</button>
+    </div>
+  </div>
+
+  <!-- END SCREEN -->
+  <div id="end-screen" class="hidden">
+    <div id="end-rank">🏆</div>
+    <div class="screen-title" id="end-title">Quiz Complete!</div>
+    <div id="end-score-big">0</div>
+    <div id="new-record">⚡ New personal record!</div>
+    <div id="end-stats">
+      <div class="stat-box"><div class="stat-val" id="stat-correct">0/0</div><div class="stat-lbl" id="ui-stat-correct">Correct answers</div></div>
+      <div class="stat-box"><div class="stat-val" id="stat-streak">0</div><div class="stat-lbl" id="ui-stat-streak">Max streak</div></div>
+      <div class="stat-box"><div class="stat-val" id="stat-penalties">0</div><div class="stat-lbl" id="ui-stat-pen">Penalties (pts)</div></div>
+      <div class="stat-box"><div class="stat-val" id="stat-best">0</div><div class="stat-lbl" id="ui-stat-best">Personal best</div></div>
+    </div>
+    <p id="end-msg"></p>
+    <button class="big-btn" id="ui-play-again" onclick="restartGame()">↺ Play Again</button>
+  </div>
+
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────────────
+// LANGUAGE STRINGS
+// ─────────────────────────────────────────────────────────────
+const S = {
+  en: {
+    title: "⚡ DIGITAL HABITS QUIZ",
+    subtitle: "Test your knowledge on healthy digital habits!",
+    start_title: "Welcome to Digital Habits Quiz!",
+    start_desc: `The board has <b>12 squares</b> on a digital path through 6 themed zones.<br>Answer correctly → advance one square.<br>Wrong answer → go back one square!<br>Reach <b>🏆</b> to win!<br><br>Based on: <b>Digital Habits &amp; Learning</b> + <b>Unplugged: Reclaiming Focus</b>`,
+    start_btn: "▶ START QUIZ",
+    chip_score: "Score", chip_level: "Level", chip_pen: "Penalties",
+    timer_default: "⚡ Answer quickly for bonus points!",
+    timer_fast: "🔥 Lightning fast!", timer_quick: "⚡ Quick!", timer_slow: "🐢 Try to be faster next time!",
+    streak_hot: n => `🔥 Streak of ${n}! Multiplier x1.5`,
+    streak_warm: "⚡ 2 in a row! One more for x1.5",
+    timeout: s => `⏱️ Time's up! (-50 pts) ${s}`,
+    correct_already: s => `✅ Correct! Square already visited — 0 pts. ${s}`,
+    correct_pts: (pts, multi, bonus, s) => multi > 1
+      ? `✅ Correct! +${pts} pts (x1.5 streak!). ${s}`
+      : bonus > 0 ? `✅ Correct! +${pts} pts (speed +${bonus}). ${s}`
+      : `✅ Correct! +${pts} pts. ${s}`,
+    wrong_first: s => `❌ Wrong! (-50 pts) ${s}`,
+    wrong_back:  s => `❌ Wrong! (-50 pts) Going back one square. ${s}`,
+    next_advance: "Advance ➜", next_retry: "🔄 Try again", next_back: "↩ Go back one square",
+    end_title: "Quiz Complete!",
+    new_record: "⚡ New personal record!",
+    stat_correct: "Correct answers", stat_streak: "Max streak",
+    stat_pen: "Penalties (pts)", stat_best: "Personal best",
+    rank_expert_title: "Digital Wellness Expert!",
+    rank_expert_msg: (c,s) => `${c} correct answers, max streak of ${s}. You're ready to reclaim digital control!`,
+    rank_mid_title: "Conscious User",
+    rank_mid_msg: (c,t) => `${c} correct out of ${t}. You're on the right track — keep practicing!`,
+    rank_low_title: "Digital Beginner",
+    rank_low_msg: (c,t) => `${c} correct out of ${t}. Review the presentations and try again!`,
+    play_again: "↺ Play Again",
+    zones: [
+      { name:"The Dopamine Hook", icon:"📱", short:"DOPAMINE HOOK" },
+      { name:"Brain Impact",      icon:"🧠", short:"BRAIN IMPACT" },
+      { name:"Academic Effects",  icon:"📚", short:"ACADEMICS" },
+      { name:"Self-Awareness",    icon:"🔍", short:"SELF-AWARENESS" },
+      { name:"Digital Balance",   icon:"⚖️", short:"DIGITAL BALANCE" },
+      { name:"Healthy Habits",    icon:"🌱", short:"HEALTHY HABITS" },
+    ]
+  },
+  tr: {
+    title: "⚡ DİJİTAL ALIŞKANLIKLAR TESTİ",
+    subtitle: "Sağlıklı dijital alışkanlıklar hakkındaki bilginizi test edin!",
+    start_title: "Dijital Alışkanlıklar Testine Hoş Geldiniz!",
+    start_desc: `Tahta, 6 tematik bölgeden geçen dijital bir yolda <b>12 kare</b> içerir.<br>Doğru cevap → bir kare ilerliyorsunuz.<br>Yanlış cevap → bir kare geri dönüyorsunuz!<br>Kazanmak için <b>🏆</b> hedefine ulaşın!<br><br>Kaynak: <b>Digital Habits &amp; Learning</b> + <b>Unplugged: Reclaiming Focus</b>`,
+    start_btn: "▶ TESTİ BAŞLAT",
+    chip_score: "Puan", chip_level: "Seviye", chip_pen: "Ceza",
+    timer_default: "⚡ Bonus puan için hızlı cevaplayın!",
+    timer_fast: "🔥 Yıldırım hızı!", timer_quick: "⚡ Hızlı!", timer_slow: "🐢 Bir dahaki sefere daha hızlı deneyin!",
+    streak_hot: n => `🔥 ${n}'li seri! Çarpan x1.5`,
+    streak_warm: "⚡ Üst üste 2 doğru! Bir daha x1.5 için",
+    timeout: s => `⏱️ Süre doldu! (-50 puan) ${s}`,
+    correct_already: s => `✅ Doğru! Kare zaten ziyaret edildi — 0 puan. ${s}`,
+    correct_pts: (pts, multi, bonus, s) => multi > 1
+      ? `✅ Doğru! +${pts} puan (x1.5 seri!). ${s}`
+      : bonus > 0 ? `✅ Doğru! +${pts} puan (hız +${bonus}). ${s}`
+      : `✅ Doğru! +${pts} puan. ${s}`,
+    wrong_first: s => `❌ Yanlış! (-50 puan) ${s}`,
+    wrong_back:  s => `❌ Yanlış! (-50 puan) Bir kare geri dönüyorsunuz. ${s}`,
+    next_advance: "İlerle ➜", next_retry: "🔄 Tekrar dene", next_back: "↩ Bir kare geri",
+    end_title: "Test Tamamlandı!",
+    new_record: "⚡ Yeni kişisel rekor!",
+    stat_correct: "Doğru cevaplar", stat_streak: "Max seri",
+    stat_pen: "Cezalar (puan)", stat_best: "Kişisel rekor",
+    rank_expert_title: "Dijital Sağlık Uzmanı!",
+    rank_expert_msg: (c,s) => `${c} doğru cevap, ${s} maksimum seri. Dijital kontrolü geri almaya hazırsınız!`,
+    rank_mid_title: "Bilinçli Kullanıcı",
+    rank_mid_msg: (c,t) => `${t} sorudan ${c} doğru. Doğru yoldasınız — pratik yapmaya devam edin!`,
+    rank_low_title: "Dijital Acemi",
+    rank_low_msg: (c,t) => `${t} sorudan ${c} doğru. Sunumları gözden geçirin ve tekrar deneyin!`,
+    play_again: "↺ Tekrar Oyna",
+    zones: [
+      { name:"Dopamin Tuzağı",          icon:"📱", short:"DOPAMİN TUZAĞI" },
+      { name:"Beyin Etkisi",            icon:"🧠", short:"BEYİN ETKİSİ" },
+      { name:"Akademik Etkiler",        icon:"📚", short:"AKADEMİK ETKİLER" },
+      { name:"Öz Farkındalık",          icon:"🔍", short:"ÖZ FARKINDALIK" },
+      { name:"Dijital Denge",           icon:"⚖️", short:"DİJİTAL DENGE" },
+      { name:"Sağlıklı Alışkanlıklar",  icon:"🌱", short:"ALIŞKANLIKLAR" },
+    ]
+  }
+};
+
+// ─────────────────────────────────────────────────────────────
+// QUESTIONS  (a = index of correct answer in opts arrays)
+// ─────────────────────────────────────────────────────────────
+const ALL_QUESTIONS = [
+  // ── ZONE 0: Dopamine Hook ──
+  { z:0, a:2,
+    en:{ q:"How many times per day does the average person check their phone?", opts:["48 times","72 times","96 times","120 times"], fact:"The average person checks their phone 96 times a day — once every 10 minutes." },
+    tr:{ q:"Ortalama bir kişi günde kaç kez telefonunu kontrol eder?", opts:["48 kez","72 kez","96 kez","120 kez"], fact:"Ortalama bir kişi telefonunu günde 96 kez kontrol eder — her 10 dakikada bir." }
+  },
+  { z:0, a:2,
+    en:{ q:"What chemical does the brain release with each notification?", opts:["Serotonin","Adrenaline","Dopamine","Cortisol"], fact:"Every notification triggers a small dopamine hit — the brain's reward chemical." },
+    tr:{ q:"Her bildirimde beyin hangi kimyasalı salgılar?", opts:["Serotonin","Adrenalin","Dopamin","Kortizol"], fact:"Her bildirim küçük bir dopamin salınımı tetikler — beynin ödül kimyasalı." }
+  },
+  { z:0, a:1,
+    en:{ q:"What app mechanism removes natural stopping cues?", opts:["Push notifications","Infinite scroll","Recommendation algorithms","Colorful interface"], fact:"Infinite scroll removes natural stopping cues, making it nearly impossible to put the phone down." },
+    tr:{ q:"Hangi uygulama mekanizması doğal durma sinyallerini ortadan kaldırır?", opts:["Anlık bildirimler","Sonsuz kaydırma","Öneri algoritmaları","Renkli arayüz"], fact:"Sonsuz kaydırma doğal durma sinyallerini ortadan kaldırarak telefonu bırakmayı neredeyse imkânsız kılar." }
+  },
+  { z:0, a:2,
+    en:{ q:"What design strategy mimics slot machines to keep users engaged?", opts:["Gamification","Push notifications","Variable rewards","Social proof"], fact:"Unpredictable content — like a slot machine — keeps users hooked through anticipation and curiosity." },
+    tr:{ q:"Hangi tasarım stratejisi kullanıcıları bağlı tutmak için kumar makinelerini taklit eder?", opts:["Oyunlaştırma","Anlık bildirimler","Değişken ödüller","Sosyal kanıt"], fact:"Bir kumar makinesi gibi öngörülemeyen içerik, beklenti ve merak yoluyla kullanıcıları bağlı tutar." }
+  },
+  { z:0, a:1,
+    en:{ q:"Apps are primarily designed to:", opts:["Improve productivity","Exploit your attention","Reduce anxiety","Simplify life"], fact:"Apps are engineered to exploit your attention. Every notification triggers a reward cycle designed to keep you scrolling." },
+    tr:{ q:"Uygulamalar öncelikle ne için tasarlanmıştır?", opts:["Verimliliği artırmak","Dikkatinizi sömürmek","Kaygıyı azaltmak","Hayatı basitleştirmek"], fact:"Uygulamalar dikkatinizi sömürmek için tasarlanmıştır. Her bildirim sizi kaydırmaya devam ettirmek için bir ödül döngüsü tetikler." }
+  },
+  { z:0, a:1,
+    en:{ q:"How often does the average person check their phone?", opts:["Every 5 min","Every 10 min","Every 20 min","Every 30 min"], fact:"On average, people check their phone every 10 minutes — dozens of interruptions every hour." },
+    tr:{ q:"Ortalama bir kişi telefonunu ne sıklıkla kontrol eder?", opts:["Her 5 dakika","Her 10 dakika","Her 20 dakika","Her 30 dakika"], fact:"Ortalama olarak insanlar telefonlarını her 10 dakikada bir kontrol eder — saatte düzinelerce kesinti." }
+  },
+  { z:0, a:0,
+    en:{ q:"What are the reward cycles created by notifications called?", opts:["Dopamine loops","Anxiety spirals","Attention cycles","Habit chains"], fact:"Dopamine loops are created by notifications that activate the brain's reward system." },
+    tr:{ q:"Bildirimler tarafından oluşturulan ödül döngüleri nasıl adlandırılır?", opts:["Dopamin döngüleri","Kaygı sarmalları","Dikkat döngüleri","Alışkanlık zincirleri"], fact:"Dopamin döngüleri, beynin ödül sistemini harekete geçiren bildirimler tarafından oluşturulur." }
+  },
+  { z:0, a:1,
+    en:{ q:"Chronic digital overload is directly linked to:", opts:["Increased creativity","Anxiety and sleep disorders","Improved memory","Better concentration"], fact:"Chronic digital overload is directly linked to rising rates of anxiety and sleep disorders among young people." },
+    tr:{ q:"Kronik dijital aşırı yükleme neyle doğrudan bağlantılıdır?", opts:["Artan yaratıcılık","Kaygı ve uyku bozuklukları","Gelişmiş bellek","Daha iyi konsantrasyon"], fact:"Kronik dijital aşırı yükleme, gençler arasında artan kaygı ve uyku bozuklukları oranlarıyla doğrudan bağlantılıdır." }
+  },
+
+  // ── ZONE 1: Brain Impact ──
+  { z:1, a:3,
+    en:{ q:"By how much does frequent task-switching reduce learning depth?", opts:["10%","20%","30%","40%"], fact:"Task-switching reduces learning depth by up to 40%." },
+    tr:{ q:"Sık görev değiştirme öğrenme derinliğini ne kadar azaltır?", opts:["10%","20%","30%","40%"], fact:"Görev değiştirme öğrenme derinliğini %40'a kadar azaltır." }
+  },
+  { z:1, a:1,
+    en:{ q:"What does the blue light from screens affect in the body?", opts:["Cortisol production","Melatonin production","Peripheral vision","Motor reflexes"], fact:"Late-night blue light disrupts melatonin production, breaking your critical sleep cycles." },
+    tr:{ q:"Ekranların mavi ışığı vücutta neyi etkiler?", opts:["Kortizol üretimi","Melatonin üretimi","Çevresel görüş","Motor refleksler"], fact:"Gece geç saatteki mavi ışık, melatonin üretimini bozarak kritik uyku döngülerini kırar." }
+  },
+  { z:1, a:1,
+    en:{ q:"What happens to neural pathways with constant digital stimulation?", opts:["They improve","They get rewired","They stay unchanged","They get deleted"], fact:"Constant digital stimulation rewires neural pathways — the brain adapts to rapid, shallow input." },
+    tr:{ q:"Sürekli dijital uyarı ile sinir yollarına ne olur?", opts:["Gelişirler","Yeniden yapılandırılırlar","Değişmeden kalırlar","Silinirler"], fact:"Sürekli dijital uyarı sinir yollarını yeniden şekillendirir — beyin hızlı, yüzeysel girdiye uyum sağlar." }
+  },
+  { z:1, a:1,
+    en:{ q:"What is 'Tech Neck'?", opts:["A productivity app","Neck/back pain from poor screen posture","A type of notification","A digital detox method"], fact:"Poor posture and prolonged screen time are now top physical ailments — even for students." },
+    tr:{ q:"'Teknoloji Boynu' (Tech Neck) nedir?", opts:["Bir verimlilik uygulaması","Kötü ekran duruşundan kaynaklanan boyun/sırt ağrısı","Bir bildirim türü","Bir dijital detoks yöntemi"], fact:"Kötü duruş ve uzun ekran süresi artık en önemli fiziksel rahatsızlıklar arasında — öğrenciler için bile." }
+  },
+  { z:1, a:1,
+    en:{ q:"Digital distraction affects memory by:", opts:["Speeding up encoding","Impairing encoding of new information","Storing more memories","Improving short-term memory"], fact:"Digital distraction impairs encoding of new information, weakening long-term memory." },
+    tr:{ q:"Dijital dikkat dağıtıcılar belleği nasıl etkiler?", opts:["Kodlamayı hızlandırarak","Yeni bilgilerin kodlanmasını bozarak","Daha fazla anı saklayarak","Kısa süreli belleği geliştirerek"], fact:"Dijital dikkat dağıtıcılar yeni bilgilerin kodlanmasını bozarak uzun süreli belleği zayıflatır." }
+  },
+  { z:1, a:1,
+    en:{ q:"How do the presentations describe the effect of over-stimulation on attention?", opts:["Attention expansion","Attention fragmentation","Attention stabilization","Attention sharpening"], fact:"Constant digital stimulation leads to attention fragmentation — making deep, sustained focus increasingly difficult." },
+    tr:{ q:"Sunumlar aşırı uyarının dikkat üzerindeki etkisini nasıl tanımlar?", opts:["Dikkat genişlemesi","Dikkat parçalanması","Dikkat stabilizasyonu","Dikkat keskinleşmesi"], fact:"Sürekli dijital uyarı dikkat parçalanmasına yol açar — derin ve sürdürülebilir odaklanmayı giderek zorlaştırır." }
+  },
+  { z:1, a:1,
+    en:{ q:"A warning sign of digital dependency is:", opts:["Increased concentration","Restlessness away from your device","Better sleep quality","Improved memory"], fact:"Restlessness away from your device and losing awareness of surroundings are warning signs of digital dependency." },
+    tr:{ q:"Dijital bağımlılığın bir uyarı işareti nedir?", opts:["Artan konsantrasyon","Cihazdan uzakta huzursuzluk","Daha iyi uyku kalitesi","Gelişmiş bellek"], fact:"Cihazdan uzakta huzursuzluk ve çevrenin farkını kaybetmek dijital bağımlılığın uyarı işaretleridir." }
+  },
+  { z:1, a:2,
+    en:{ q:"What effect does digital multitasking have on cognitive performance?", opts:["Significantly improves it","Keeps it constant","Degrades it","Has no measurable effect"], fact:"Multitasking degrades cognitive performance — it's more effective to do one thing, fully and well." },
+    tr:{ q:"Dijital çoklu görev bilişsel performansı nasıl etkiler?", opts:["Önemli ölçüde geliştirir","Sabit tutar","Bozar","Ölçülebilir etkisi yoktur"], fact:"Çoklu görev bilişsel performansı bozar — bir şeyi tam olarak ve iyi yapmak daha etkilidir." }
+  },
+
+  // ── ZONE 2: Academic Effects ──
+  { z:2, a:2,
+    en:{ q:"By how much do students with high phone use score lower on tests?", opts:["10%","15%","20%","25%"], fact:"Students with high phone use score 20% lower on academic tests." },
+    tr:{ q:"Yüksek telefon kullanımı olan öğrenciler testlerde ne kadar daha düşük puan alır?", opts:["10%","15%","20%","25%"], fact:"Yüksek telefon kullanımı olan öğrenciler akademik testlerde %20 daha düşük puan alır." }
+  },
+  { z:2, a:3,
+    en:{ q:"How many hours per day are lost to non-academic screen use on average?", opts:["1 hour","1.5 hours","2 hours","2.5 hours"], fact:"On average, 2.5 hours per day are lost to non-academic screen use." },
+    tr:{ q:"Günde ortalama kaç saat akademik olmayan ekran kullanımına harcanır?", opts:["1 saat","1,5 saat","2 saat","2,5 saat"], fact:"Ortalama olarak günde 2,5 saat akademik olmayan ekran kullanımına harcanır." }
+  },
+  { z:2, a:1,
+    en:{ q:"How much more often do multitasking students delay assignments?", opts:["Twice as often","Three times as often","Four times as often","Five times as often"], fact:"Students who multitask delay assignments three times more often than those who focus on one task." },
+    tr:{ q:"Çoklu görev yapan öğrenciler ödevleri ne kadar daha sık erteler?", opts:["2 kat daha sık","3 kat daha sık","4 kat daha sık","5 kat daha sık"], fact:"Çoklu görev yapan öğrenciler, tek göreve odaklananlara göre ödevleri üç kat daha sık erteler." }
+  },
+  { z:2, a:2,
+    en:{ q:"Which is an example of technology as a positive educational tool?", opts:["Social media","Infinite scroll","Research databases and collaborative platforms","Video games"], fact:"Digital libraries, collaborative platforms, and online courses are positive examples of technology as a tool." },
+    tr:{ q:"Teknolojinin olumlu bir eğitim aracı olarak kullanımına hangi örnek verilebilir?", opts:["Sosyal medya","Sonsuz kaydırma","Araştırma veritabanları ve işbirlikli platformlar","Video oyunları"], fact:"Dijital kütüphaneler, işbirlikli platformlar ve çevrimiçi kurslar teknolojinin araç olarak olumlu örnekleridir." }
+  },
+  { z:2, a:1,
+    en:{ q:"What is the key difference between technology as a tool vs. a trap?", opts:["Device cost","Intentionality of use","Internet speed","Number of apps"], fact:"The difference lies in intentionality — are you using technology, or is it using you?" },
+    tr:{ q:"Teknoloji araç ile tuzak arasındaki temel fark nedir?", opts:["Cihaz maliyeti","Kullanımın niyetliliği","İnternet hızı","Uygulama sayısı"], fact:"Fark niyetlilikte yatar — teknolojiyi mi kullanıyorsunuz, yoksa o mu sizi kullanıyor?" }
+  },
+  { z:2, a:1,
+    en:{ q:"What do the presentations recommend for more effective studying?", opts:["Enable notifications","Keep the phone in another room","Listen to music","Study with phone on desk"], fact:"Keeping your phone in another room while studying — physical distance creates mental focus." },
+    tr:{ q:"Sunumlar daha etkili çalışma için ne önerir?", opts:["Bildirimleri aç","Telefonu başka odada tut","Müzik dinle","Telefon masada çalış"], fact:"Çalışırken telefonunuzu başka odada tutun — fiziksel mesafe zihinsel odak yaratır." }
+  },
+  { z:2, a:1,
+    en:{ q:"What type of technology consumption is described as negative?", opts:["Creating educational content","Passive consumption instead of creation","Using productivity apps","Online collaboration"], fact:"Passive consumption (mindless scrolling) instead of creation is described as a negative aspect of technology." },
+    tr:{ q:"Hangi tür teknoloji tüketimi olumsuz olarak tanımlanır?", opts:["Eğitim içeriği oluşturmak","Yaratmak yerine pasif tüketim","Verimlilik uygulamaları kullanmak","Çevrimiçi işbirliği"], fact:"Yaratmak yerine pasif tüketim (amaçsız kaydırma), teknolojinin olumsuz bir yönü olarak tanımlanır." }
+  },
+  { z:2, a:2,
+    en:{ q:"What activity is recommended as a positive alternative to screen time?", opts:["Watching videos","Scrolling social media","Activities requiring movement or manual skills","More gaming"], fact:"Activities like art, sports, music, or cooking are recommended as alternatives to screen time." },
+    tr:{ q:"Ekran süresine olumlu bir alternatif olarak hangi aktivite önerilir?", opts:["Video izlemek","Sosyal medyada kaydırmak","Hareket veya el becerisi gerektiren aktiviteler","Daha fazla oyun"], fact:"Sanat, spor, müzik veya yemek pişirme gibi aktiviteler, ekran süresinin alternatifleri olarak tavsiye edilir." }
+  },
+
+  // ── ZONE 3: Self-Awareness ──
+  { z:3, a:1,
+    en:{ q:"What is the first and most important step toward changing digital habits?", opts:["Deleting all apps","Honest self-evaluation","Buying a new phone","Enabling Do Not Disturb"], fact:"Self-awareness is the foundation of all meaningful change. You must honestly examine your habits before you can improve them." },
+    tr:{ q:"Dijital alışkanlıkları değiştirmeye yönelik ilk ve en önemli adım nedir?", opts:["Tüm uygulamaları silmek","Dürüst öz değerlendirme","Yeni telefon almak","Rahatsız Etme modunu açmak"], fact:"Öz farkındalık, anlamlı değişimin temelidir. Alışkanlıklarınızı geliştirebilmek için önce onları dürüstçe incelemelisiniz." }
+  },
+  { z:3, a:1,
+    en:{ q:"Why do we often avoid uncomfortable truths about our digital habits?", opts:["We're too busy","To protect our self-esteem","We don't know the statistics","We have no alternatives"], fact:"The Paradox of Knowledge: we often avoid uncomfortable truths about our screen habits to protect our self-esteem." },
+    tr:{ q:"Dijital alışkanlıklarımız hakkındaki rahatsız edici gerçeklerden neden kaçınırız?", opts:["Çok meşgulüz","Öz saygımızı korumak için","İstatistikleri bilmiyoruz","Alternatifimiz yok"], fact:"Bilgi Paradoksu: ekran alışkanlıklarımıza ilişkin rahatsız edici gerçeklerden öz saygımızı korumak için kaçınırız." }
+  },
+  { z:3, a:2,
+    en:{ q:"What question should you ask yourself before unlocking your phone?", opts:["What time is it?","How much battery do I have?","Why am I checking this right now?","How many notifications do I have?"], fact:"Before every unlock, ask: 'Why am I checking this right now?' — the intentional pause creates awareness." },
+    tr:{ q:"Telefonunuzu açmadan önce kendinize hangi soruyu sormalısınız?", opts:["Saat kaç?","Ne kadar bataryam var?","Bunu şu an neden kontrol ediyorum?","Kaç bildirimim var?"], fact:"Her kilidi açmadan önce sorun: 'Bunu şu an neden kontrol ediyorum?' — bilinçli duraklama farkındalık yaratır." }
+  },
+  { z:3, a:1,
+    en:{ q:"What does 'Digital Wellness' truly mean?", opts:["Complete avoidance of technology","Intentional and conscious use of technology","Using phone less than 1h/day","Deleting social media"], fact:"Digital wellness is not about deleting every app — it's about shifting from passive scrolling to a values-based Tech-Purpose Pact." },
+    tr:{ q:"'Dijital Sağlık' gerçekten ne anlama gelir?", opts:["Teknolojiden tamamen kaçınmak","Teknolojinin bilinçli ve kasıtlı kullanımı","Telefonu günde 1 saatten az kullanmak","Sosyal medyayı silmek"], fact:"Dijital sağlık her uygulamayı silmek değildir — pasif kaydırmadan değer odaklı bir Teknoloji-Amaç Sözleşmesi'ne geçmektir." }
+  },
+  { z:3, a:1,
+    en:{ q:"What does 'single-tasking' mean as recommended in the presentations?", opts:["Using only one device","Fully focusing on one task at a time","Installing only one app","Studying for only one hour"], fact:"Single-tasking means doing one thing, fully and well — the opposite of multitasking, which degrades performance." },
+    tr:{ q:"Sunumlarda önerilen 'tek görev' (single-tasking) ne anlama gelir?", opts:["Yalnızca bir cihaz kullanmak","Tek bir göreve tam odaklanmak","Yalnızca bir uygulama yüklemek","Yalnızca bir saat ders çalışmak"], fact:"Tek görev, bir şeyi tam ve iyi yapmak anlamına gelir — performansı bozan çoklu görevin tersidir." }
+  },
+  { z:3, a:1,
+    en:{ q:"What is the 'intentional pause'?", opts:["A 10-minute break from phone","The moment of reflection before using your phone","Airplane mode activated","One phone-free day per week"], fact:"The intentional pause means stopping before each unlock and asking 'Why am I picking this up right now?'" },
+    tr:{ q:"'Bilinçli duraklama' (intentional pause) nedir?", opts:["Telefondan 10 dakika ara","Telefonu kullanmadan önceki düşünme anı","Uçak modu aktivasyonu","Haftada bir telefonsuz gün"], fact:"Bilinçli duraklama, her kilidi açmadan önce durup 'Bunu şu an neden alıyorum?' diye sormak demektir." }
+  },
+  { z:3, a:1,
+    en:{ q:"What practice anchors your attention in the physical world?", opts:["Listening to music","Mindfulness (present-moment awareness)","Reading the news","Watching documentaries"], fact:"Mindfulness practices anchor your attention in the physical world around you, reducing screen dependency." },
+    tr:{ q:"Dikkatinizi fiziksel dünyaya bağlamak için hangi uygulama önerilir?", opts:["Müzik dinlemek","Farkındalık (mindfulness)","Haber okumak","Belgesel izlemek"], fact:"Farkındalık pratikleri dikkatinizi çevrenizdeki fiziksel dünyaya bağlar, ekran bağımlılığını azaltır." }
+  },
+  { z:3, a:1,
+    en:{ q:"According to the presentations, your attention is:", opts:["Unlimited","Your most valuable asset","Less important than time","Only influenced by sleep"], fact:"Your attention is your most valuable asset. Guard it, invest it wisely, and never give it away for free." },
+    tr:{ q:"Sunumlara göre dikkatiniz nedir?", opts:["Sınırsızdır","En değerli varlığınızdır","Zamandan daha az önemlidir","Yalnızca uykudan etkilenir"], fact:"Dikkatiniz en değerli varlığınızdır. Onu koruyun, akıllıca yatırın ve asla bedavaya vermeyin." }
+  },
+
+  // ── ZONE 4: Digital Balance ──
+  { z:4, a:1,
+    en:{ q:"What areas of the home are recommended as 'tech-free zones'?", opts:["Kitchen and bathroom","Bedroom and dining table","Living room and office","Hallway and garage"], fact:"The bedroom and dinner table are non-negotiable sanctuaries — no screens allowed in these zones." },
+    tr:{ q:"Evin hangi alanları 'teknolojisiz bölge' olarak önerilir?", opts:["Mutfak ve banyo","Yatak odası ve yemek masası","Oturma odası ve ofis","Koridor ve garaj"], fact:"Yatak odası ve yemek masası vazgeçilmez sığınaklardır — bu alanlarda ekran kullanımına izin verilmez." }
+  },
+  { z:4, a:1,
+    en:{ q:"How many minutes before sleep should notifications be turned off?", opts:["30 minutes","60 minutes","90 minutes","120 minutes"], fact:"Turn off all non-essential notifications 60 minutes before sleep to protect your rest cycles." },
+    tr:{ q:"Uyku öncesinde kaç dakika önce bildirimler kapatılmalıdır?", opts:["30 dakika","60 dakika","90 dakika","120 dakika"], fact:"Dinlenme döngülerinizi korumak için uyku öncesinde 60 dakika önce tüm gereksiz bildirimleri kapatın." }
+  },
+  { z:4, a:1,
+    en:{ q:"What is a 'Digital Detox' according to the presentations?", opts:["Changing your phone","A periodic reset, not a permanent lifestyle change","Deleting all apps permanently","Using only an old phone"], fact:"A digital detox is not exile — it is a periodic reset that reconnects you to what matters." },
+    tr:{ q:"Sunumlara göre 'Dijital Detoks' nedir?", opts:["Telefonunuzu değiştirmek","Kalıcı bir yaşam tarzı değil, periyodik bir sıfırlama","Tüm uygulamaları kalıcı olarak silmek","Yalnızca eski telefon kullanmak"], fact:"Dijital detoks sürgün değildir — sizi önemli olanlara yeniden bağlayan periyodik bir sıfırlamadır." }
+  },
+  { z:4, a:2,
+    en:{ q:"What type of social interactions are recommended over virtual ones?", opts:["Online chat","Video calls","Face-to-face interactions","Personalized text messages"], fact:"Virtual likes cannot replace the warmth of a real conversation. Face-to-face interaction builds empathy and deep understanding." },
+    tr:{ q:"Sanal etkileşimler yerine hangi tür sosyal etkileşimler önerilir?", opts:["Çevrimiçi sohbet","Video aramalar","Yüz yüze etkileşimler","Kişiselleştirilmiş mesajlar"], fact:"Sanal beğeniler gerçek bir sohbetin sıcaklığını yerine koyamaz. Yüz yüze etkileşim empati ve derin anlayış inşa eder." }
+  },
+  { z:4, a:1,
+    en:{ q:"What do face-to-face interactions build, according to the presentations?", opts:["Digital dependencies","Empathy, trust and deep understanding","Social isolation","Bad habits"], fact:"Face-to-face interaction builds empathy, trust, and deeper understanding — things screens cannot replicate." },
+    tr:{ q:"Sunumlara göre yüz yüze etkileşimler ne inşa eder?", opts:["Dijital bağımlılıklar","Empati, güven ve derin anlayış","Sosyal izolasyon","Kötü alışkanlıklar"], fact:"Yüz yüze etkileşim empati, güven ve derin anlayış inşa eder — ekranların taklit edemediği şeyler." }
+  },
+  { z:4, a:1,
+    en:{ q:"What is the 'Bravery Protocol' mentioned in the presentation?", opts:["A physical exercise program","A progression from disabling notifications to fully offline periods","A type of meditation","A productivity app"], fact:"Start by disabling notifications. Progress to full data-off periods. Build your courage gradually." },
+    tr:{ q:"Sunumda bahsedilen 'Cesaret Protokolü' nedir?", opts:["Bir fiziksel egzersiz programı","Bildirimleri devre dışı bırakmaktan tamamen çevrimdışı dönemlere ilerleme","Bir meditasyon türü","Bir verimlilik uygulaması"], fact:"Bildirimleri devre dışı bırakarak başlayın. Tam veri kapalı dönemlerine ilerleyin. Cesaretinizi kademeli olarak artırın." }
+  },
+  { z:4, a:1,
+    en:{ q:"What does the presentation call 'High-Value Social Time'?", opts:["Following influencers","Real conversations and face-to-face connections","Social media comments","Group video calls"], fact:"Replace screen-time loops with real conversations and face-to-face connections — these are 'high-value' time." },
+    tr:{ q:"Sunum 'Yüksek Değerli Sosyal Zaman' olarak ne öneriyor?", opts:["Fenomenleri takip etmek","Gerçek konuşmalar ve yüz yüze bağlantılar","Sosyal medya yorumları","Grup video aramaları"], fact:"Ekran süresi döngülerini gerçek konuşmalar ve yüz yüze bağlantılarla değiştirin — bunlar 'yüksek değerli' zamandır." }
+  },
+  { z:4, a:1,
+    en:{ q:"According to the presentations, what does digital balance mean?", opts:["Zero screen time","Using technology with clear intention and purpose","Only phone, no computer","Max 30 min/day on phone"], fact:"Digital balance means using technology intentionally — being the master of your mobile ecosystem, not its servant." },
+    tr:{ q:"Sunumlara göre dijital denge ne anlama gelir?", opts:["Sıfır ekran süresi","Açık niyet ve amaçla teknoloji kullanmak","Yalnızca telefon, bilgisayar yok","Günde max 30 dakika telefon"], fact:"Dijital denge, teknolojiyi kasıtlı olarak kullanmak demektir — mobil ekosistemin kölesi değil, ustası olmak." }
+  },
+
+  // ── ZONE 5: Healthy Habits ──
+  { z:5, a:1,
+    en:{ q:"What type of changes build lasting digital habits?", opts:["Dramatic and rapid changes","Small and consistent changes","Big weekly overhauls","Changes imposed by others"], fact:"Small, repeated actions build lasting change — progress, not perfection, is the goal." },
+    tr:{ q:"Hangi tür değişiklikler kalıcı dijital alışkanlıklar inşa eder?", opts:["Dramatik ve hızlı değişiklikler","Küçük ve tutarlı değişiklikler","Büyük haftalık değişiklikler","Başkaları tarafından dayatılan değişiklikler"], fact:"Küçük, tekrarlanan eylemler kalıcı değişim inşa eder — hedef mükemmellik değil, ilerlemedir." }
+  },
+  { z:5, a:1,
+    en:{ q:"How is success in digital wellness measured, according to the presentations?", opts:["By number of followers","By your presence in the room, not screen engagement","By how many apps you deleted","By time spent online"], fact:"Success is measured by your presence in the room, not your engagement on the screen." },
+    tr:{ q:"Sunumlara göre dijital sağlıktaki başarı nasıl ölçülür?", opts:["Takipçi sayısıyla","Ekrandaki etkileşimle değil, odadaki varlığınızla","Kaç uygulama sildiğinizle","Çevrimiçi geçirilen zamanla"], fact:"Başarı, ekrandaki etkileşiminizle değil, odadaki varlığınızla ölçülür." }
+  },
+  { z:5, a:1,
+    en:{ q:"To 'model the behavior', the presentations advise:", opts:["Hiding your phone","Creating a culture of intentionality in your family and social circles","Forbidding others' phones","Posting less on social media"], fact:"Model the behavior: create a culture of intentionality in your family and social circles. Lead by example." },
+    tr:{ q:"'Davranışı modellemek' için sunumlar ne tavsiye eder?", opts:["Telefonunuzu gizlemek","Aile ve sosyal çevrenizde niyetlilik kültürü oluşturmak","Başkalarının telefonlarını yasaklamak","Sosyal medyada daha az paylaşmak"], fact:"Davranışı modelleyin: aile ve sosyal çevrenizde bir niyetlilik kültürü oluşturun. Örnek olun." }
+  },
+  { z:5, a:1,
+    en:{ q:"What activities are recommended for the 'offline transformation'?", opts:["More gaming","Art, sports, music, cooking","Reading news online","Listening to podcasts"], fact:"Prioritize activities requiring movement or manual skill — art, sport, music, cooking." },
+    tr:{ q:"'Çevrimdışı dönüşüm' için hangi aktiviteler önerilir?", opts:["Daha fazla oyun","Sanat, spor, müzik, yemek pişirme","Çevrimiçi haber okumak","Podcast dinlemek"], fact:"Hareket veya el becerisi gerektiren aktivitelere öncelik verin — sanat, spor, müzik, yemek pişirme." }
+  },
+  { z:5, a:1,
+    en:{ q:"What is the stated goal of building digital habits, according to the presentations?", opts:["Immediate perfection","Consistent progress over perfection","Zero technology use","Comparing yourself to others"], fact:"Consistency over perfection. The goal is not perfection, but progress — small, repeated actions." },
+    tr:{ q:"Sunumlara göre dijital alışkanlık oluşturmanın belirtilen hedefi nedir?", opts:["Anında mükemmellik","Mükemmellik yerine tutarlı ilerleme","Sıfır teknoloji kullanımı","Kendini başkalarıyla karşılaştırmak"], fact:"Mükemmellik yerine tutarlılık. Hedef mükemmellik değil, ilerlemedir — küçük, tekrarlanan eylemler." }
+  },
+  { z:5, a:1,
+    en:{ q:"What are 'Physical Reminders' for digital wellness?", opts:["Post-it notes on your phone","Ergonomic adjustments as daily commitment cues","Frequent alarms","Fitness wristbands"], fact:"Use ergonomic adjustments — posture, screen distance, lighting — as daily cues of your commitment." },
+    tr:{ q:"Dijital sağlık için 'Fiziksel Hatırlatıcılar' nelerdir?", opts:["Telefona yapıştırma notlar","Bağlılığın günlük ipuçları olarak ergonomik ayarlamalar","Sık alarmlar","Fitness bileklikleri"], fact:"Duruş, ekran mesafesi, aydınlatma gibi ergonomik ayarlamaları bağlılığınızın günlük ipuçları olarak kullanın." }
+  },
+  { z:5, a:2,
+    en:{ q:"According to the presentations, who holds control over your digital relationship?", opts:["Tech companies","Algorithms","You (the user)","The government"], fact:"You have the power to redefine your relationship with the digital world — starting now." },
+    tr:{ q:"Sunumlara göre dijital ilişkinizin kontrolü kimde?", opts:["Teknoloji şirketleri","Algoritmalar","Siz (kullanıcı)","Hükümet"], fact:"Dijital dünyayla ilişkinizi yeniden tanımlama gücüne sahipsiniz — şimdi başlayın." }
+  },
+  { z:5, a:1,
+    en:{ q:"What is the 'Digital Wellness Pledge'?", opts:["A legal contract","A personal commitment to make one non-negotiable change","A monitoring app","A digital certificate"], fact:"Commit to one non-negotiable change for tomorrow. Write it. Say it. Own it." },
+    tr:{ q:"'Dijital Sağlık Taahhüdü' (Digital Wellness Pledge) nedir?", opts:["Yasal bir sözleşme","Bir vazgeçilmez değişiklik yapma kişisel taahhüdü","Bir izleme uygulaması","Dijital bir sertifika"], fact:"Yarın için bir vazgeçilmez değişikliğe taahhüt edin. Yazın. Söyleyin. Sahiplenin." }
+  },
+];
+
+// ─────────────────────────────────────────────────────────────
+// GAME STATE
+// ─────────────────────────────────────────────────────────────
+const STOPS = [
+  [80,70],[240,70],[400,70],[560,70],
+  [560,200],[400,200],[240,200],[80,200],
+  [80,330],[200,330],[320,330],[440,330],
+  [560,330]
+];
+const TOTAL = 12;
+const TIME_LIMIT = 20;
+const STREAK_THRESHOLD = 3;
+
+let currentLang = 'en';
+let muted = false;
+let score, penalties, currentPos, usedQuestions, currentQ, answered, currentAnswer;
+let shuffledIndices, lastFeedbackType, lastFeedbackFact, lastFeedbackExtra;
+let timerInterval, timeLeft;
+let streak, maxStreak, correctCount, totalAnswered, scoredSquares;
+let pawnCurrentPos = [80, 70];
+let pawnAnimId = null;
+
+// ─────────────────────────────────────────────────────────────
+// AUDIO
+// ─────────────────────────────────────────────────────────────
+let _ac;
+function getAC(){ return _ac || (_ac = new (window.AudioContext||window.webkitAudioContext)()); }
+function tone(f,t='sine',d=0.3,v=0.2){
+  if(muted) return;
+  try{ const c=getAC(),o=c.createOscillator(),g=c.createGain();
+    o.type=t;o.frequency.value=f;g.gain.setValueAtTime(v,c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001,c.currentTime+d);
+    o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+d);
+  }catch(e){}
+}
+function toggleSound(){
+  muted = !muted;
+  const btn = document.getElementById('btn-sound');
+  btn.textContent = muted ? '🔇' : '🔊';
+  btn.classList.toggle('muted', muted);
+}
+function sndCorrect(){ tone(523,'sine',.08,.18); setTimeout(()=>tone(659,'sine',.08,.18),90); setTimeout(()=>tone(784,'sine',.25,.18),180); }
+function sndWrong(){ tone(220,'sawtooth',.15,.18); setTimeout(()=>tone(160,'sawtooth',.25,.18),120); }
+function sndStreak(){ [523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,'sine',.12,.2),i*80)); }
+function sndTick(){ tone(1400,'sine',.04,.05); }
+
+// ─────────────────────────────────────────────────────────────
+// VISUAL EFFECTS
+// ─────────────────────────────────────────────────────────────
+function spawnParticles(btn){
+  const r = btn.getBoundingClientRect();
+  const cx = r.left + r.width/2, cy = r.top + r.height/2;
+  const colors = ['#00ff88','#00d4ff','#ffd700','#a060ff','#ff8844'];
+  for(let i=0;i<24;i++){
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const angle = (i/24)*Math.PI*2 + Math.random()*.4;
+    const dist  = 50 + Math.random()*90;
+    p.style.cssText = `left:${cx}px;top:${cy}px;width:${4+Math.random()*5}px;height:${4+Math.random()*5}px;`+
+      `background:${colors[i%colors.length]};--dx:${Math.cos(angle)*dist}px;--dy:${Math.sin(angle)*dist}px;`+
+      `--dur:${.5+Math.random()*.3}s;`;
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(), 900);
+  }
+}
+
+function spawnConfetti(){
+  const colors = ['#00ff88','#00d4ff','#ff4060','#ffd700','#a060ff','#ff8800','#00ffcc'];
+  for(let i=0;i<70;i++){
+    setTimeout(()=>{
+      const p = document.createElement('div');
+      p.className = 'confetti-piece';
+      const x = Math.random()*window.innerWidth;
+      const size = 6 + Math.random()*7;
+      p.style.cssText = `left:${x}px;top:-12px;width:${size}px;height:${size}px;`+
+        `border-radius:${Math.random()>.5?'50%':'3px'};`+
+        `background:${colors[Math.floor(Math.random()*colors.length)]};`+
+        `--dx:${(Math.random()-.5)*220}px;--fdur:${1.1+Math.random()*1.4}s;`;
+      document.body.appendChild(p);
+      setTimeout(()=>p.remove(), 3000);
+    }, Math.random()*900);
+  }
+}
+
+function animateNumber(el, from, to, duration=700, fmt=v=>String(v)){
+  const t0 = performance.now();
+  function step(now){
+    const t = Math.min((now-t0)/duration, 1);
+    const ease = 1 - Math.pow(1-t, 3);
+    el.textContent = fmt(Math.round(from + (to-from)*ease));
+    if(t<1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+function animatePawn(toX, toY){
+  if(pawnAnimId) cancelAnimationFrame(pawnAnimId);
+  const [fromX, fromY] = pawnCurrentPos;
+  if(fromX===toX && fromY===toY) return;
+  const dur = 500, t0 = performance.now();
+  function step(now){
+    let t = Math.min((now-t0)/dur, 1);
+    // ease-out-back: slight overshoot on arrival
+    const c1=1.70158, c3=c1+1;
+    const ease = t===1 ? 1 : 1 + c3*Math.pow(t-1,3) + c1*Math.pow(t-1,2);
+    const x = fromX + (toX-fromX)*Math.max(0,ease);
+    const y = fromY + (toY-fromY)*Math.max(0,ease);
+    document.getElementById('pawn-group').setAttribute('transform',`translate(${x},${y})`);
+    if(t<1) pawnAnimId = requestAnimationFrame(step);
+    else pawnCurrentPos = [toX, toY];
+  }
+  pawnAnimId = requestAnimationFrame(step);
+}
+
+// ─────────────────────────────────────────────────────────────
+// HIGH SCORE
+// ─────────────────────────────────────────────────────────────
+function getBest(){ return parseInt(localStorage.getItem('dhq_best')||'0'); }
+function saveBest(s){ if(s>getBest()) localStorage.setItem('dhq_best',s); }
+
+// ─────────────────────────────────────────────────────────────
+// LANGUAGE
+// ─────────────────────────────────────────────────────────────
+function setLang(lang){
+  currentLang = lang;
+  document.documentElement.lang = lang;
+  document.getElementById('btn-en').classList.toggle('active', lang==='en');
+  document.getElementById('btn-tr').classList.toggle('active', lang==='tr');
+  applyStaticStrings();
+  updateSVGLabels();
+  // If game is active, re-render current question
+  if(!document.getElementById('quiz-screen').classList.contains('hidden') && currentQ){
+    renderQuestion();
+  }
+}
+
+function applyStaticStrings(){
+  const s = S[currentLang];
+  document.getElementById('ui-title').textContent       = s.title;
+  document.getElementById('ui-subtitle').textContent    = s.subtitle;
+  document.getElementById('ui-start-title').textContent = s.start_title;
+  document.getElementById('ui-start-desc').innerHTML    = s.start_desc;
+  document.getElementById('ui-start-btn').textContent   = s.start_btn;
+  document.getElementById('ui-chip-score').textContent  = s.chip_score;
+  document.getElementById('ui-chip-level').textContent  = s.chip_level;
+  document.getElementById('ui-chip-pen').textContent    = s.chip_pen;
+  document.getElementById('ui-stat-correct').textContent= s.stat_correct;
+  document.getElementById('ui-stat-streak').textContent = s.stat_streak;
+  document.getElementById('ui-stat-pen').textContent    = s.stat_pen;
+  document.getElementById('ui-stat-best').textContent   = s.stat_best;
+  document.getElementById('new-record').textContent     = s.new_record;
+  document.getElementById('ui-play-again').textContent  = s.play_again;
+  document.title = currentLang === 'en' ? 'Digital Habits Quiz' : 'Dijital Alışkanlıklar Testi';
+  const best = getBest();
+  const bsEl = document.getElementById('best-score-start');
+  if(bsEl) bsEl.innerHTML = best > 0
+    ? `<div class="best-badge">🏆 ${currentLang==='en'?'Personal best':'Kişisel rekor'}: <b>${best} pts</b></div>`
+    : '';
+}
+
+function updateSVGLabels(){
+  const zones = S[currentLang].zones;
+  zones.forEach((z,i) => {
+    const el = document.getElementById(`svglbl-${i}`);
+    if(el) el.textContent = z.short;
+  });
+}
+
+// ─────────────────────────────────────────────────────────────
+// BOARD
+// ─────────────────────────────────────────────────────────────
+function zoneOf(p){ return Math.min(Math.floor(p/2),5); }
+
+function updateBoard(noAnim=false){
+  const vl = document.getElementById('visited-layer');
+  vl.innerHTML = '';
+  for(let i=0; i<TOTAL; i++){
+    const g = document.getElementById(`stop-${i}`);
+    if(!g) continue;
+    g.querySelector('circle').setAttribute('opacity', i < currentPos ? '0.3' : '1');
+    if(i < currentPos){
+      const [cx,cy] = STOPS[i];
+      const ck = document.createElementNS('http://www.w3.org/2000/svg','text');
+      ck.setAttribute('x', cx+15); ck.setAttribute('y', cy-15);
+      ck.setAttribute('text-anchor','middle'); ck.setAttribute('dominant-baseline','middle');
+      ck.setAttribute('font-size','13'); ck.setAttribute('fill','rgba(0,220,120,.85)');
+      ck.textContent = '✔'; vl.appendChild(ck);
+    }
+  }
+  const [cx,cy] = STOPS[Math.min(currentPos,TOTAL)];
+  const ring = document.getElementById('cur-ring');
+  ring.setAttribute('cx',cx); ring.setAttribute('cy',cy); ring.setAttribute('opacity','1');
+  ring.querySelector('animateTransform').setAttribute('from',`0 ${cx} ${cy}`);
+  ring.querySelector('animateTransform').setAttribute('to',`360 ${cx} ${cy}`);
+  if(noAnim){
+    document.getElementById('pawn-group').setAttribute('transform',`translate(${cx},${cy})`);
+    pawnCurrentPos = [cx, cy];
+  } else {
+    animatePawn(cx, cy);
+  }
+  document.body.className = `bg${zoneOf(Math.min(currentPos,TOTAL-1))}`;
+}
+
+// ─────────────────────────────────────────────────────────────
+// GAME FLOW
+// ─────────────────────────────────────────────────────────────
+function startGame(){
+  score=0; penalties=0; currentPos=0;
+  streak=0; maxStreak=0; correctCount=0; totalAnswered=0;
+  usedQuestions=new Set(); scoredSquares=new Set(); answered=false;
+  document.getElementById('start-screen').classList.add('hidden');
+  document.getElementById('end-screen').classList.add('hidden');
+  document.getElementById('quiz-screen').classList.remove('hidden');
+  updateBoard(true); showQuestion();
+}
+
+function pickQuestion(zIdx){
+  const pool = ALL_QUESTIONS.filter(x=>x.z===zIdx);
+  const unused = pool.filter(x=>!usedQuestions.has(x));
+  if(!unused.length){ pool.forEach(x=>usedQuestions.delete(x)); return pool[Math.floor(Math.random()*pool.length)]; }
+  return unused[Math.floor(Math.random()*unused.length)];
+}
+
+function showQuestion(){
+  if(currentPos>=TOTAL){ endGame(); return; }
+  answered = false;
+  lastFeedbackType = null;
+  currentQ = pickQuestion(zoneOf(currentPos));
+  usedQuestions.add(currentQ);
+  shuffledIndices = [0,1,2,3].sort(()=>Math.random()-.5);
+  currentAnswer = shuffledIndices.indexOf(currentQ.a);
+  renderQuestion();
+  startTimer();
+  document.getElementById('kbd-hint').innerHTML =
+    '<kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> <kbd>D</kbd> &nbsp;·&nbsp; <kbd>Enter</kbd> ↵';
+  setTimeout(()=>document.getElementById('card')
+    .scrollIntoView({behavior:'smooth',block:'nearest'}), 80);
+}
+
+function renderQuestion(){
+  const s = S[currentLang];
+  const zone = s.zones[zoneOf(currentPos)];
+  const q = currentQ[currentLang];
+
+  document.getElementById('zone-label').textContent = `${zone.icon}  ${zone.name}`;
+  document.getElementById('question-text').textContent = q.q;
+  document.getElementById('timer-bonus').textContent = s.timer_default;
+  document.getElementById('streak-display').textContent = '';
+  document.getElementById('streak-display').className = '';
+
+  // Update info chips
+  document.getElementById('score-val').textContent = score;
+  document.getElementById('q-num').textContent = Math.min(currentPos+1, TOTAL);
+  document.getElementById('pen-val').textContent = penalties;
+
+  // Render options
+  const opts = document.getElementById('options');
+  opts.innerHTML = '';
+  ['A','B','C','D'].forEach((l,i) => {
+    const b = document.createElement('button');
+    b.className = answered ? 'opt' : 'opt opt-enter';
+    b.setAttribute('data-letter', l);
+    if(!answered) b.style.animationDelay = `${i * 50}ms`;
+    b.innerHTML = `<span>${q.opts[shuffledIndices[i]]}</span>`;
+    if(answered) b.disabled = true;
+    b.onclick = () => pick(i, b);
+    opts.appendChild(b);
+  });
+
+  // Restore visual state if answered (for lang switch mid-question)
+  if(answered){
+    const btns = opts.querySelectorAll('.opt');
+    btns[currentAnswer].classList.add('correct');
+    if(lastFeedbackType === 'wrong'){
+      // find the wrong button (we don't track it, so just disable all)
+    }
+    restoreFeedback();
+    document.getElementById('next-btn').style.display = 'block';
+  } else {
+    document.getElementById('feedback').textContent = '';
+    document.getElementById('feedback').className = '';
+    document.getElementById('next-btn').style.display = 'none';
+  }
+}
+
+function restoreFeedback(){
+  if(!lastFeedbackType || !lastFeedbackFact) return;
+  const s = S[currentLang];
+  const fb = document.getElementById('feedback');
+  const nb = document.getElementById('next-btn');
+  if(lastFeedbackType === 'timeout'){
+    fb.textContent = s.timeout(lastFeedbackFact); fb.className = 'err';
+    nb.textContent = currentPos===0 ? s.next_retry : s.next_back;
+  } else if(lastFeedbackType === 'correct_already'){
+    fb.textContent = s.correct_already(lastFeedbackFact); fb.className = 'ok';
+    nb.textContent = s.next_advance;
+  } else if(lastFeedbackType === 'correct'){
+    const [pts,multi,bonus] = lastFeedbackExtra || [0,1,0];
+    fb.textContent = s.correct_pts(pts, multi, bonus, lastFeedbackFact); fb.className = 'ok';
+    nb.textContent = s.next_advance;
+  } else if(lastFeedbackType === 'wrong'){
+    fb.textContent = currentPos===0 ? s.wrong_first(lastFeedbackFact) : s.wrong_back(lastFeedbackFact);
+    fb.className = 'err';
+    nb.textContent = currentPos===0 ? s.next_retry : s.next_back;
+  }
+}
+
+// ─────────────────────────────────────────────────────────────
+// TIMER
+// ─────────────────────────────────────────────────────────────
+function startTimer(){
+  clearInterval(timerInterval);
+  timeLeft = TIME_LIMIT;
+  updateTimerUI();
+  timerInterval = setInterval(()=>{
+    timeLeft = Math.max(0, timeLeft - 0.1);
+    updateTimerUI();
+    if(timeLeft <= 5 && timeLeft > 0 && Math.round(timeLeft*10)%5===0) sndTick();
+    if(timeLeft <= 0){ clearInterval(timerInterval); if(!answered) handleTimeout(); }
+  }, 100);
+}
+function updateTimerUI(){
+  const pct = timeLeft/TIME_LIMIT;
+  const bar = document.getElementById('timer-bar');
+  bar.style.width = (pct*100)+'%';
+  bar.style.backgroundPosition = (100-pct*100)+'% center';
+  bar.setAttribute('aria-valuenow', Math.ceil(timeLeft));
+  document.getElementById('timer-label').textContent = Math.ceil(timeLeft);
+  document.getElementById('card').classList.toggle('timer-critical', timeLeft<=5 && timeLeft>0 && !answered);
+}
+function bonusPoints(){ return Math.round(100*(timeLeft/TIME_LIMIT)); }
+
+// ─────────────────────────────────────────────────────────────
+// PICK / TIMEOUT
+// ─────────────────────────────────────────────────────────────
+function handleTimeout(){
+  answered=true; totalAnswered++; streak=0;
+  document.getElementById('card').classList.remove('timer-critical');
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  document.querySelectorAll('.opt')[currentAnswer].classList.add('correct');
+  score=Math.max(0,score-50); penalties+=50;
+  sndWrong();
+  const fact = currentQ[currentLang].fact;
+  lastFeedbackType='timeout'; lastFeedbackFact=fact;
+  const s=S[currentLang], fb=document.getElementById('feedback'), nb=document.getElementById('next-btn');
+  fb.textContent=s.timeout(fact); fb.className='err';
+  document.getElementById('timer-bonus').textContent='';
+  nb.textContent=currentPos===0?s.next_retry:s.next_back;
+  nb.style.display='block';
+  document.getElementById('score-val').textContent=score;
+  document.getElementById('pen-val').textContent=penalties;
+}
+
+function pick(idx, btn){
+  if(answered) return;
+  answered=true; clearInterval(timerInterval);
+  document.getElementById('card').classList.remove('timer-critical');
+  document.querySelectorAll('.opt').forEach(b=>b.disabled=true);
+  totalAnswered++;
+  const s=S[currentLang], fb=document.getElementById('feedback'), nb=document.getElementById('next-btn');
+  const fact=currentQ[currentLang].fact;
+  lastFeedbackFact=fact;
+
+  if(idx===currentAnswer){
+    correctCount++; streak++; if(streak>maxStreak) maxStreak=streak;
+    const alreadyScored=scoredSquares.has(currentPos);
+    const bonus=alreadyScored?0:bonusPoints();
+    const multi=(!alreadyScored && streak>=STREAK_THRESHOLD)?1.5:1;
+    const pts=alreadyScored?0:Math.round((100+bonus)*multi);
+    btn.classList.add('correct');
+    spawnParticles(btn);
+    const prevScore=score; score+=pts;
+    if(streak>=STREAK_THRESHOLD) sndStreak(); else sndCorrect();
+    scoredSquares.add(currentPos);
+    document.getElementById('timer-bonus').textContent =
+      bonus>=80?s.timer_fast: bonus>=40?s.timer_quick: s.timer_slow;
+    const sd=document.getElementById('streak-display');
+    if(streak>=STREAK_THRESHOLD){ sd.textContent=s.streak_hot(streak); sd.className='hot'; }
+    else if(streak===2){ sd.textContent=s.streak_warm; sd.className='warm'; }
+    if(alreadyScored){
+      lastFeedbackType='correct_already'; lastFeedbackExtra=null;
+      fb.textContent=s.correct_already(fact); fb.className='ok';
+    } else {
+      lastFeedbackType='correct'; lastFeedbackExtra=[pts,multi,bonus];
+      fb.textContent=s.correct_pts(pts,multi,bonus,fact); fb.className='ok';
+    }
+    nb.textContent=s.next_advance;
+    animateNumber(document.getElementById('score-val'), prevScore, score, 500);
+  } else {
+    streak=0; btn.classList.add('wrong');
+    document.querySelectorAll('.opt')[currentAnswer].classList.add('correct');
+    const prevPen=penalties;
+    score=Math.max(0,score-50); penalties+=50; sndWrong();
+    document.getElementById('timer-bonus').textContent='';
+    document.getElementById('streak-display').textContent='';
+    document.getElementById('streak-display').className='';
+    lastFeedbackType='wrong'; lastFeedbackExtra=null;
+    fb.textContent=currentPos===0?s.wrong_first(fact):s.wrong_back(fact); fb.className='err';
+    nb.textContent=currentPos===0?s.next_retry:s.next_back;
+    document.getElementById('score-val').textContent=score;
+    animateNumber(document.getElementById('pen-val'), prevPen, penalties, 500);
+  }
+  nb.style.display='block';
+}
+
+// ─────────────────────────────────────────────────────────────
+// NEXT TURN
+// ─────────────────────────────────────────────────────────────
+function nextTurn(){
+  clearInterval(timerInterval);
+  const s=S[currentLang];
+  const txt=document.getElementById('next-btn').textContent;
+  const isAdvance = txt===s.next_advance;
+  const isBack    = txt===s.next_back;
+  if(isAdvance){ currentPos++; }
+  else if(isBack){ currentPos=Math.max(0,currentPos-1); }
+  // else retry — currentPos unchanged
+  if(isAdvance||isBack) updateBoard();
+  if(currentPos>=TOTAL){ endGame(); return; }
+  const card=document.getElementById('card');
+  card.classList.add('card-flip');
+  setTimeout(()=>{ card.classList.remove('card-flip'); showQuestion(); },520);
+}
+
+// ─────────────────────────────────────────────────────────────
+// END GAME
+// ─────────────────────────────────────────────────────────────
+function endGame(){
+  clearInterval(timerInterval);
+  document.getElementById('quiz-screen').classList.add('hidden');
+  const s=S[currentLang];
+  const pct=score/(TOTAL*200)*100, best=getBest(), isNew=score>best;
+  if(isNew) saveBest(score);
+
+  let rank,title,msg;
+  if(pct>=80){  rank='🏆'; title=s.rank_expert_title; msg=s.rank_expert_msg(correctCount,maxStreak); }
+  else if(pct>=50){ rank='⚡'; title=s.rank_mid_title; msg=s.rank_mid_msg(correctCount,totalAnswered); }
+  else {          rank='📱'; title=s.rank_low_title;   msg=s.rank_low_msg(correctCount,totalAnswered); }
+
+  document.getElementById('end-rank').textContent=rank;
+  document.getElementById('end-title').textContent=title;
+  document.getElementById('end-score-big').textContent='0 pts';
+  document.getElementById('stat-correct').textContent=correctCount+'/'+totalAnswered;
+  document.getElementById('stat-streak').textContent=maxStreak;
+  document.getElementById('stat-penalties').textContent=penalties;
+  document.getElementById('stat-best').textContent=(isNew?score:best)+' pts';
+  document.getElementById('new-record').style.display=isNew?'block':'none';
+  document.getElementById('end-msg').textContent=msg;
+
+  // Fade in the whole screen
+  const es=document.getElementById('end-screen');
+  es.style.cssText='opacity:0;transform:translateY(28px);transition:opacity .6s ease,transform .6s ease;';
+  es.classList.remove('hidden');
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    es.style.opacity='1'; es.style.transform='none';
+  }));
+
+  // Count score up
+  setTimeout(()=>animateNumber(
+    document.getElementById('end-score-big'), 0, score, 1100, v=>v+' pts'
+  ), 350);
+
+  // Update best score on start screen for next visit
+  setTimeout(()=>applyStaticStrings(), 1200);
+
+  // Confetti for high score
+  if(pct>=80) setTimeout(()=>spawnConfetti(), 600);
+}
+
+// ─────────────────────────────────────────────────────────────
+// RESTART
+// ─────────────────────────────────────────────────────────────
+function restartGame(){
+  document.getElementById('end-screen').classList.add('hidden');
+  document.getElementById('end-screen').style.cssText='';
+  document.getElementById('start-screen').classList.remove('hidden');
+  document.body.className='bg0';
+  pawnCurrentPos=[80,70];
+  document.getElementById('pawn-group').setAttribute('transform','translate(80,70)');
+  document.getElementById('cur-ring').setAttribute('opacity','0');
+  for(let i=0;i<TOTAL;i++){
+    const g=document.getElementById(`stop-${i}`);
+    if(g) g.querySelector('circle').setAttribute('opacity','1');
+  }
+  document.getElementById('visited-layer').innerHTML='';
+}
+
+// ─────────────────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────
+// KEYBOARD SHORTCUTS
+// ─────────────────────────────────────────────────────────────
+document.addEventListener('keydown', e => {
+  if(document.getElementById('quiz-screen').classList.contains('hidden')) return;
+  const opts = document.querySelectorAll('.opt');
+  if(!opts.length) return;
+  const keyMap = { KeyA:0, KeyB:1, KeyC:2, KeyD:3 };
+  if(keyMap[e.code] !== undefined && !answered){
+    opts[keyMap[e.code]].click();
+    return;
+  }
+  if((e.code==='Enter'||e.code==='Space') && answered){
+    const nb = document.getElementById('next-btn');
+    if(nb.style.display !== 'none'){ nb.click(); e.preventDefault(); }
+  }
+});
+
+applyStaticStrings();
+updateSVGLabels();
+document.getElementById('timer-bonus').textContent = S[currentLang].timer_default;
+</script>
+</body>
+</html>
